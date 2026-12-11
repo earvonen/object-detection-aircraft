@@ -1,0 +1,23 @@
+# Demo Model Registry instance (not the platform component CR default-modelregistry).
+# Requires Secret aircraft-model-registry-db with key database-password in this namespace
+# (created by ./openshift/ensure-platform.sh).
+#
+# Names matter for the demo: Role registry-user-aircraft-model-registry and route
+# aircraft-model-registry-https are what deploy.sh / discover-demo-env.sh expect.
+apiVersion: modelregistry.opendatahub.io/v1beta1
+kind: ModelRegistry
+metadata:
+  name: aircraft-model-registry
+  namespace: rhoai-model-registries
+  labels:
+    app.kubernetes.io/part-of: object-detection-aircraft
+spec:
+  postgres:
+    generateDeployment: true
+    database: model_registry
+    username: mlmduser
+    passwordSecret:
+      name: aircraft-model-registry-db
+      key: database-password
+  rest:
+    serviceRoute: enabled

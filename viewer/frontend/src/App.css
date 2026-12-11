@@ -1,0 +1,226 @@
+.shell {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 1rem;
+  padding: 1.25rem clamp(1rem, 3vw, 2.5rem) 1.5rem;
+  overflow: hidden;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-shrink: 0;
+}
+
+.brand {
+  margin: 0;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.sub {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.status {
+  margin: 0;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.85rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid #2a3a55;
+  background: var(--bg-panel);
+}
+
+.status-loading {
+  color: var(--accent);
+}
+
+.status-ready {
+  color: var(--ink);
+}
+
+.status-error {
+  color: var(--danger);
+}
+
+.stage {
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  container-type: size;
+}
+
+.frame {
+  position: relative;
+  /* Square capped by whichever stage axis is smaller — never eats the footer. */
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1 / 1;
+  background: #05080f;
+  border: 1px solid #24324a;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.aircraft {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  touch-action: none;
+}
+
+.overlay-draw {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+.box {
+  fill: rgba(192, 132, 252, 0.14);
+  stroke: var(--box);
+  stroke-width: 0.007;
+}
+
+.box-user {
+  fill: rgba(61, 214, 198, 0.15);
+  stroke: var(--accent);
+  stroke-width: 0.008;
+}
+
+.tag {
+  fill: #f3e8ff;
+  stroke: #2e1065;
+  stroke-width: 0.003;
+  paint-order: stroke fill;
+  font-size: 0.035px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-weight: 500;
+}
+
+.frame-loading .aircraft {
+  opacity: 0.35;
+}
+
+.frame-veil {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(5, 8, 15, 0.35);
+}
+
+.placeholder {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  color: var(--muted);
+}
+
+.spinner {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  border: 3px solid #2a3a55;
+  border-top-color: var(--accent);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.error {
+  position: absolute;
+  bottom: 0.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90%;
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  background: #3a1520;
+  border: 1px solid #7a2b3a;
+  color: #ffc9c9;
+  font-size: 0.85rem;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  flex-shrink: 0;
+  z-index: 2;
+  padding: 0.35rem 0 0.15rem;
+}
+
+.btn {
+  min-width: 9rem;
+  padding: 0.85rem 1.4rem;
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  color: #fff;
+  transition: transform 0.12s ease, filter 0.12s ease, opacity 0.12s ease;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn:not(:disabled):hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.btn:not(:disabled):active {
+  transform: translateY(0);
+}
+
+.btn-green {
+  background: linear-gradient(180deg, var(--green-hi), var(--green));
+}
+
+.btn-red {
+  background: linear-gradient(180deg, var(--red-hi), var(--red));
+}
+
+.btn-submit {
+  background: linear-gradient(180deg, #4ae0d0, #2a9f94);
+  color: #041018;
+}
+
+@media (max-width: 640px) {
+  .top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .controls {
+    flex-direction: column;
+  }
+
+  .btn {
+    width: 100%;
+  }
+}

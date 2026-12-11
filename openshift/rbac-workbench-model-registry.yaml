@@ -1,0 +1,22 @@
+# Allow the demo workbench ServiceAccount through kube-rbac-proxy on the
+# Model Registry route (authorization checks get on services/aircraft-model-registry).
+# Do not patch the operator-managed aircraft-model-registry-users RoleBinding — it
+# reconciles back to only the Group subject.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: aircraft-workbench-model-registry
+  namespace: rhoai-model-registries
+  labels:
+    app.kubernetes.io/part-of: object-detection-aircraft
+subjects:
+  - kind: ServiceAccount
+    name: object-detection-workbench
+    namespace: object-detection-aircraft
+  - kind: ServiceAccount
+    name: aircraft-pipeline
+    namespace: object-detection-aircraft
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: registry-user-aircraft-model-registry

@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aircraft-viewer
+  namespace: object-detection-aircraft
+  labels:
+    app: aircraft-viewer
+    app.kubernetes.io/name: aircraft-viewer
+    app.kubernetes.io/part-of: aircraft-lifecycle-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aircraft-viewer
+  template:
+    metadata:
+      labels:
+        app: aircraft-viewer
+        app.kubernetes.io/name: aircraft-viewer
+        app.kubernetes.io/part-of: aircraft-lifecycle-demo
+    spec:
+      containers:
+        - name: viewer
+          image: image-registry.openshift-image-registry.svc:5000/object-detection-aircraft/aircraft-viewer:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: aircraft-demo-env
+                optional: true
+          env:
+            # Prefer in-cluster predictor (avoids Route TLS from inside the cluster).
+            - name: INFERENCE_ENDPOINT
+              value: http://aircraft-detector-predictor.object-detection-aircraft.svc.cluster.local
+            - name: INFERENCE_SERVICE_NAME
+              value: aircraft-detector
+            - name: DETECT_CONF
+              value: "0.25"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            runAsNonRoot: true
+      securityContext:
+        runAsNonRoot: true

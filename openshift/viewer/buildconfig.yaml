@@ -1,0 +1,34 @@
+# Multi-stage Dockerfile at viewer/Dockerfile (SPA + FastAPI BFF).
+#
+# Prefer ./openshift/viewer/apply.sh (stages a slim --from-dir context).
+# Manual:
+#   oc start-build aircraft-viewer -n object-detection-aircraft --from-dir=<staged-root> --follow
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: aircraft-viewer
+  namespace: object-detection-aircraft
+  labels:
+    app.kubernetes.io/name: aircraft-viewer
+    app.kubernetes.io/part-of: aircraft-lifecycle-demo
+  annotations:
+    description: Build presenter SPA + FastAPI BFF image from viewer/Dockerfile
+spec:
+  successfulBuildsHistoryLimit: 3
+  failedBuildsHistoryLimit: 3
+  output:
+    to:
+      kind: ImageStreamTag
+      name: aircraft-viewer:latest
+  source:
+    type: Binary
+    contextDir: ""
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: viewer/Dockerfile
+      env:
+        - name: PIP_DISABLE_PIP_VERSION_CHECK
+          value: "1"
+  triggers: []
+  runPolicy: Serial

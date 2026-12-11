@@ -1,0 +1,11 @@
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata:
+  name: aircraft-viewer
+  namespace: object-detection-aircraft
+  labels:
+    app.kubernetes.io/name: aircraft-viewer
+    app.kubernetes.io/part-of: aircraft-lifecycle-demo
+spec:
+  lookupPolicy:
+    local: false

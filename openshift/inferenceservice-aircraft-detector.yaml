@@ -1,0 +1,46 @@
+# Baseline InferenceService for the aircraft detector (ONNX on S3).
+# Requires:
+#   - KnativeServing installed (openshift/knative-serving.yaml)
+#   - ServingRuntime kserve-ovms (openshift/servingruntime-ovms.yaml)
+#
+# Apply via:
+#   ./openshift/apply-inferenceservice.sh
+#
+# Placeholders substituted by the script (or edit by hand):
+#   __NAMESPACE__      default: object-detection-aircraft
+#   __STORAGE_KEY__    OpenShift AI Connection Secret name
+#   __STORAGE_PATH__   object key prefix containing model.onnx (no s3:// bucket)
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: aircraft-detector
+  namespace: __NAMESPACE__
+  annotations:
+    serving.kserve.io/deploymentMode: Serverless
+    serving.kserve.io/enable-tag-routing: "true"
+    openshift.io/display-name: aircraft-detector
+    opendatahub.io/model-type: predictive
+    # Connection Secret name (dashboard); same as STORAGE_KEY / __STORAGE_KEY__
+    opendatahub.io/connections: __STORAGE_KEY__
+  labels:
+    app.kubernetes.io/name: aircraft-detector
+    app.kubernetes.io/part-of: aircraft-lifecycle-demo
+    opendatahub.io/dashboard: "true"
+    networking.kserve.io/visibility: exposed
+spec:
+  predictor:
+    model:
+      modelFormat:
+        name: onnx
+      runtime: kserve-ovms
+      protocolVersion: v2
+      storage:
+        key: __STORAGE_KEY__
+        path: __STORAGE_PATH__
+      resources:
+        requests:
+          cpu: "500m"
+          memory: 1Gi
+        limits:
+          cpu: "2"
+          memory: 4Gi

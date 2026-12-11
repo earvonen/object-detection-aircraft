@@ -1,0 +1,13 @@
+train: train/images
+val: valid/images
+test: test/images
+
+nc: 20
+names: ['A1', 'A10', 'A11', 'A12', 'A13', 'A14', 'A15', 'A16', 'A17', 'A18', 'A19', 'A2', 'A20', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9']
+
+roboflow:
+  workspace: husseinkhan
+  project: fighter-jet2
+  version: 1
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/husseinkhan/fighter-jet2/dataset/1
