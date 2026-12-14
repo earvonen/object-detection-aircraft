@@ -1,4 +1,5 @@
 .venv/
+viewer/frontend/.vite.preview.config.ts
 .deploy/
 .demo_state.json
 .env

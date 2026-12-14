@@ -173,11 +173,16 @@ for view in ("ACTIVE_ONLY", "DELETED_ONLY"):
 
 print("=== Model Registry ===")
 print("(API has no hard DELETE — keep model LIVE so notebook versions stay visible)")
-code, data = req(f"{MR}/api/model_registry/v1alpha3/registered_models")
+code, data = req(f"{MR}/api/model_registry/v1alpha3/registered_models?pageSize=100")
 if code >= 400:
     print(f"list models failed: {code} {data}")
 else:
-    items = data.get("items") or data if isinstance(data, list) else []
+    if isinstance(data, dict):
+        items = data.get("items") or []
+    elif isinstance(data, list):
+        items = data
+    else:
+        items = []
     found = False
     for m in items:
         mid, name, state = m.get("id"), m.get("name"), m.get("state")
