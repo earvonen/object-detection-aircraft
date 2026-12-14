@@ -30,7 +30,7 @@ Assumes `deploy-aircraft-demo` bootstrap is done. Work in project `object-detect
 5. **05_infer_served** — smoke predictor → tag-route both revisions → **promote** or **rollback** cell  
    - Reads `INFERENCE_*` from live ISVC via `sync_inference_env()` (no shell script)
 
-**Optional presenter GUI** (same predictor): after ISVC Ready, `./openshift/viewer/apply.sh`. Accept / Reject / Submit — see `viewer/README.md`. Weak baseline → few boxes; after promote, the validation samples make all three buttons useful.
+**Presenter GUI** (same predictor): deployed by `deploy-aircraft-demo` in the post-00 steps (`./openshift/viewer/apply.sh` right after `discover-demo-env.sh --restart`). If Route `aircraft-viewer` is missing, run that apply before the live demo. Accept / Reject / Submit — see `viewer/README.md`. Weak baseline → few boxes; after promote, the validation samples make all three buttons useful.
 
 Presenter notebooks path is **00→05**. Optional CLI remains at `pipelines/run-promote-deploy-canary.sh` for automation / DSP.
 

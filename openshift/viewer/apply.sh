@@ -65,6 +65,9 @@ if [[ "${SKIP_BUILD}" -eq 0 ]]; then
     rm -rf "${STAGE}/viewer/frontend/node_modules" "${STAGE}/viewer/frontend/dist"
   fi
   cp "${ROOT}/src/infer_client.py" "${ROOT}/src/yolo_decode.py" "${ROOT}/src/__init__.py" "${STAGE}/src/"
+  # Dockerfile copies images/data.yaml for class names. Do not stage the image dataset.
+  mkdir -p "${STAGE}/images"
+  cp "${ROOT}/images/data.yaml" "${STAGE}/images/data.yaml"
   find "${STAGE}" -name '._*' -delete 2>/dev/null || true
 
   echo "Starting BuildConfig/aircraft-viewer (binary dir)"

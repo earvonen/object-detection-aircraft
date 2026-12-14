@@ -87,8 +87,9 @@ def post_infer(
     timeout: float = 120.0,
 ) -> tuple[int, dict[str, Any]]:
     """
-    POST one image to KServe V2. On canary shape mismatch (320 vs 640), retry
-    with the Expected size. Returns (imgsz_used, response_json).
+    POST one image to KServe V2. Canary may split 320 and 640 on one URL, and
+    each call picks a revision independently, so keep adapting to the Expected
+    size until a request matches. Returns (imgsz_used, response_json).
     """
     headers = headers or build_headers()
     url = infer_url(endpoint, model_name)
@@ -107,11 +108,14 @@ def post_infer(
         return requests.post(url, headers=headers, json=payload, timeout=timeout)
 
     resp = _once(imgsz)
-    if resp.status_code == 400:
+    for _attempt in range(5):
+        if resp.status_code != 400:
+            break
         expected = parse_expected_imgsz(resp.text)
-        if expected is not None and expected != imgsz:
-            imgsz = expected
-            resp = _once(imgsz)
+        if expected is None or expected == imgsz:
+            break
+        imgsz = expected
+        resp = _once(imgsz)
     resp.raise_for_status()
     return imgsz, resp.json()
 

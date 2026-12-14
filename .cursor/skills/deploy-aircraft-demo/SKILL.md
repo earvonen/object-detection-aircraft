@@ -5,6 +5,7 @@ description: >-
   (MLflow → Model Registry → KServe canary). Use when installing on a new
   cluster, running deploy.sh, bootstrapping workbench/InferenceService, or
   when the user mentions OpenTLC, RHOAI demo deploy, or “set up the aircraft demo”.
+  After notebook 00, discover live inference URLs and deploy the viewer frontend.
 ---
 
 # Deploy aircraft detection demo
@@ -53,9 +54,8 @@ oc get nodes -o jsonpath='{range .items[*]}{.metadata.name} gpu={.status.allocat
 - [ ] Fix ConfigMap if discover inherited stale MODEL_REGISTRY_URL; --restart
 - [ ] Workbench 2/2 Running; mlflow-instance=mlflow annotation
 - [ ] notebooks/00_seed_baseline.ipynb  # before audience
-- [ ] ./openshift/discover-demo-env.sh --restart   # fills INFERENCE_* when ISVC Ready
-- [ ] Optional: ./openshift/viewer/apply.sh        # presenter SPA+BFF Route
-- [ ] Live demo: notebooks 01→05 (+ viewer if deployed)
+- [ ] After notebook 00 / ISVC Ready, run the post-00 steps below (discover **and** viewer)
+- [ ] Live demo: notebooks 01→05 (viewer Route already up)
 ```
 
 ## Agent: discover env into the workbench
@@ -89,8 +89,9 @@ set -a && source .env && set +a   # after host rewrite if needed
 ./deploy.sh --ensure-platform --build-workbench --skip-isvc
 # Platform-only: ./openshift/ensure-platform.sh --wait
 
-# After notebook 00 / ISVC Ready:
+# After notebook 00 / ISVC Ready — both steps, in this order:
 ./openshift/discover-demo-env.sh --restart
+./openshift/viewer/apply.sh
 ```
 
 ## Auth gotchas (do not re-debug)
@@ -102,6 +103,23 @@ set -a && source .env && set +a   # after host rewrite if needed
 **Selection handoff:** `.demo_state.json` across notebooks 02–04.
 
 **Workbench RAM:** `DEMO_BATCH=8`, `DEMO_WORKERS=2` for 16Gi.
+
+## After notebook 00
+
+When notebook **00** has been run, or InferenceService `aircraft-detector` is Ready on the baseline path, finish setup with **both** commands. Discover alone is not the end of this step.
+
+```bash
+unset MODEL_REGISTRY_URL MLFLOW_TRACKING_URI INFERENCE_ENDPOINT INFERENCE_ENDPOINT_LATEST INFERENCE_ENDPOINT_PREV
+./openshift/discover-demo-env.sh --restart
+./openshift/viewer/apply.sh
+```
+
+1. `discover-demo-env.sh --restart` writes live `INFERENCE_*` into ConfigMap `aircraft-demo-env` and restarts the workbench.
+2. `./openshift/viewer/apply.sh` builds and deploys the presenter frontend (React SPA + FastAPI BFF): ImageStream, BuildConfig, Deployment, Service, and Route `aircraft-viewer`. Do this in the same post-00 pass. Do not leave it for a later optional request.
+
+Wait until the script prints the Route and `Deployment/aircraft-viewer` is Available. Confirm `https://<route>/api/health` and that the SPA loads. The Deployment points `INFERENCE_ENDPOINT` at the in-cluster predictor Service, so the browser never calls KServe directly.
+
+If the ISVC is not Ready yet, do not deploy the viewer. Finish notebook 00 / `ensure-baseline-isvc.sh` first, then run both commands.
 
 ## InferenceService timing
 
